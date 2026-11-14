@@ -13,7 +13,7 @@
 
 ## Minkä ongelman ratkaiset?
 
-- Tavoitteena on tehdä automaattinen luolaston generointi 2D-peliin. Luola generoidaan kokonaan pelin alkaessa. Pelaaja sijoitetaan yhteen luolaston huoneista, ja hänen tavoitteenaan on löytää portaat, jotka johtavat seuraavaan luolastoon. Portaiden saavuttamisen jälkeen generoidaan automaattisesti uusi luolasto.
+- Tavoitteena on tehdä automaattinen luolaston generointi 2D-peliin. Luola generoidaan kokonaan pelin alkaessa. Pelaaja sijoitetaan yhteen luolaston huoneista.
 
 ## Mitä algoritmeja ja tietorakenteita toteutat työssäsi?
 
@@ -23,7 +23,7 @@
 
 ## Mitä syötteitä ohjelma saa ja miten niitä käytetään?
 
-Ohjelman käyttäjältä saama syöte on pelaajan liikkuminen. Luolasto generoidaan automaattisesti ja portaiden saavuttaminen käynnistää uuden luolaston generoinnin. Generointialgoritmit saavat muun muassa huoneiden sijainteja ja kokoja sekä huoneiden välisiä mahdollisia yhteyksiä.
+Ohjelman käyttäjältä saama syöte on pelaajan liikkuminen. Luolasto generoidaan automaattisesti. Generointialgoritmit saavat muun muassa huoneiden sijainteja ja kokoja sekä huoneiden välisiä mahdollisia yhteyksiä.
 
 ## Tavoitteena olevat aika- ja tilavaativuudet (esim. O-analyysit)
 
