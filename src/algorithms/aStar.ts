@@ -3,6 +3,12 @@ import { MinHeap } from "../helpers/minHeap";
 import type { Coordinates } from "../types";
 import { dungeonMap } from "./dungeon";
 
+/**
+ * Inspects the neighbors of the current position from up, right, down and left.
+ *
+ * @param p Coordinates of the current point.
+ * @returns The coordinates of the neighboring points.
+ */
 function findNeighbor(p: Coordinates): Coordinates[] {
   return [
     { x: p.x, y: p.y - 1 },
@@ -12,6 +18,14 @@ function findNeighbor(p: Coordinates): Coordinates[] {
   ];
 }
 
+/**
+ * Creates the final path by tracing the previous coordinates back to the start.
+ *
+ * @param cameFrom A map containing the previous coordinates of each point.
+ * @param current Coordinates of the current point. (End point)
+ * @param start Coordinates of the starting position of the path.
+ * @returns The coordinates of each step of the path.
+ */
 function createPath(
   cameFrom: Map<string, Coordinates>,
   current: Coordinates,
@@ -19,6 +33,7 @@ function createPath(
 ): Coordinates[] {
   const path = [current];
 
+  // Trace the path backwards until the starting position is reached
   while (current.x !== start.x || current.y !== start.y) {
     const previous = cameFrom.get(`${current.x},${current.y}`);
 
@@ -28,30 +43,44 @@ function createPath(
     current = previous;
   }
 
+  // Reverse the path so it starts from the starting position
   return path.reverse();
 }
 
+/**
+ * Creates a path using the A* algorithm.
+ *
+ * @param start Coordinates of the starting position of the path.
+ * @param goal Coordinates of the ending position of the path.
+ * @returns The coordinates of each step of the path.
+ */
 export function aStar(start: Coordinates, goal: Coordinates) {
   const openSet = new MinHeap();
+
+  // Add the starting position to the open set with an initial weight of zero
+  // Weight = fCost = gCost + estimated cost from the current point to the goal.
   openSet.add({ points: [start.x, start.y], weight: 0 });
 
   const cameFrom = new Map<string, Coordinates>([]);
 
+  // gCost = Cost of the path from the start to the current point.
+  // Set the initial cost of reaching the starting position to zero
   const gCost = new Map<string, number>([[`${start.x},${start.y}`, 0]]);
-  const fCost = new Map<string, number>([
-    [`${start.x},${start.y}`, euclideanDistance(start, goal)],
-  ]);
 
+  // Search for the path until the open set is empty
   while (openSet.size() !== 0) {
+    // Extract the point with the lowest fCost from the open set
     const current = openSet.extractMin();
 
     if (!current) {
       throw new Error("Something went wrong");
     }
 
+    // Check if the goal has been reached
     if (current?.points[0] === goal.x && current?.points[1] === goal.y) {
       const path = createPath(cameFrom, { x: current.points[0], y: current.points[1] }, start);
 
+      // Mark the coordinates of the final path on the dungeon map
       for (const tile of path) {
         dungeonMap![tile.y]![tile.x] = 1;
       }
@@ -59,24 +88,31 @@ export function aStar(start: Coordinates, goal: Coordinates) {
       return dungeonMap;
     }
 
+    // Find the neighboring points of the current position
     const neighbors: Coordinates[] = findNeighbor({ x: current.points[0], y: current.points[1] });
 
+    // Evaluate each neighboring point
     for (const neighbor of neighbors) {
+      // Calculate the cost of reaching the neighbor from the current position
       const tentativeGCost = gCost.get(`${current.points[0]},${current.points[1]}`)! + 1;
 
+      // Get the previously recorded cost of reaching the neighbor
       let neighborCost = gCost.get(`${neighbor.x},${neighbor.y}`);
 
+      // Set a high initial cost if the neighbor has not been visited before
       if (neighborCost == undefined) {
         neighborCost = 9999;
       }
 
+      // Update the neighbor if a cheaper path has been found
       if (tentativeGCost < neighborCost) {
+        // Store the current position as the neighbor's previous point
         cameFrom.set(`${neighbor.x},${neighbor.y}`, { x: current.points[0], y: current.points[1] });
+
+        // Update the cost of reaching the neighbor
         gCost.set(`${neighbor.x},${neighbor.y}`, tentativeGCost);
-        fCost.set(
-          `${neighbor.x},${neighbor.y}`,
-          tentativeGCost + euclideanDistance(neighbor, goal),
-        );
+
+        // Add the neighbor to the open set if it is not already included
         if (
           !openSet.includes({
             points: [neighbor.x, neighbor.y],
