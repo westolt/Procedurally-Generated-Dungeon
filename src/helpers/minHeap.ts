@@ -100,7 +100,10 @@ export class MinHeap {
 
   includes(value: Value) {
     return this.values.some(
-      (n) => n.points[0] === value.points[0] && n.points[1] === value.points[1],
+      (n) =>
+        n.points[0] === value.points[0] &&
+        n.points[1] === value.points[1] &&
+        n.weight === value.weight,
     );
   }
 
