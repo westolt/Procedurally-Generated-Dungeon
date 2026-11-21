@@ -1,6 +1,15 @@
-import { euclideanDistance } from "../helpers/euclideanDistance";
 import type { Coordinates } from "../types";
 import { MinHeap } from "../helpers/minHeap";
+
+/**
+ * Calculates the euclidean distance between two points.
+ * @param n The starting point.
+ * @param goal The goal point.
+ * @returns The euclidean distance between the two points.
+ */
+export function euclideanDistance(n: Coordinates, goal: Coordinates): number {
+  return Math.sqrt((goal.x - n.x) ** 2 + (goal.y - n.y) ** 2);
+}
 
 /**
  * Creates a minimum spanning tree using Prim's algorithm.
