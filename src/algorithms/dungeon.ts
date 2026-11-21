@@ -118,13 +118,14 @@ export function generateDungeonMap() {
     }
   }
 
-  console.log("pointList: ", pointList);
+  // console.log("pointList: ", pointList);
 
   const triangulation = doBowyerWatson(info.size, pointList);
-  console.log("triangulation: ", triangulation);
+  // console.log("triangulation: ", triangulation);
 
   if (triangulation) {
     const paths = prim(triangulation, pointList);
+    // console.log("paths: ", paths);
 
     if (paths) {
       for (const path of paths.values()) {
@@ -132,12 +133,12 @@ export function generateDungeonMap() {
         const start: Coordinates = pointList.get(path[0]!)!;
         const goal: Coordinates = pointList.get(path[1]!)!;
         if (!start || !goal) return;
-        aStar(start, goal);
+        aStar(start, goal, dungeonMap);
       }
     }
   }
 
-  console.log(dungeonMap);
+  // console.log(dungeonMap);
 
   return dungeonMap;
 }
