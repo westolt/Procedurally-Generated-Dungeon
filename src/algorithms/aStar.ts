@@ -1,7 +1,15 @@
-import { euclideanDistance } from "../helpers/euclideanDistance";
 import { MinHeap } from "../helpers/minHeap";
 import type { Coordinates } from "../types";
-import { dungeonMap } from "./dungeon";
+
+/**
+ * Calculates the Manhattan distance between two points.
+ * @param n The starting point.
+ * @param goal The goal point.
+ * @returns The Manhattan distance between the two points.
+ */
+export function manhattanDistance(n: Coordinates, goal: Coordinates): number {
+  return Math.abs(goal.x - n.x) + Math.abs(goal.y - n.y);
+}
 
 /**
  * Inspects the neighbors of the current position from up, right, down and left.
@@ -26,7 +34,7 @@ function findNeighbor(p: Coordinates): Coordinates[] {
  * @param start Coordinates of the starting position of the path.
  * @returns The coordinates of each step of the path.
  */
-function createPath(
+export function createPath(
   cameFrom: Map<string, Coordinates>,
   current: Coordinates,
   start: Coordinates,
@@ -54,7 +62,7 @@ function createPath(
  * @param goal Coordinates of the ending position of the path.
  * @returns The coordinates of each step of the path.
  */
-export function aStar(start: Coordinates, goal: Coordinates) {
+export function aStar(start: Coordinates, goal: Coordinates, dungeonMap: (0 | 1)[][]) {
   const openSet = new MinHeap();
 
   // Add the starting position to the open set with an initial weight of zero
@@ -116,12 +124,12 @@ export function aStar(start: Coordinates, goal: Coordinates) {
         if (
           !openSet.includes({
             points: [neighbor.x, neighbor.y],
-            weight: tentativeGCost + euclideanDistance(neighbor, goal),
+            weight: tentativeGCost + manhattanDistance(neighbor, goal),
           })
         ) {
           openSet.add({
             points: [neighbor.x, neighbor.y],
-            weight: tentativeGCost + euclideanDistance(neighbor, goal),
+            weight: tentativeGCost + manhattanDistance(neighbor, goal),
           });
         }
       }
