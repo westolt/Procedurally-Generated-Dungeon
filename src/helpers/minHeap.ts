@@ -85,7 +85,7 @@ export class MinHeap {
   }
 
   extractMin() {
-    if (this.values.length === 0) throw new Error("Heap empty");
+    if (this.values.length === 0) return undefined;
 
     const min = this.values[0];
 
