@@ -22,6 +22,8 @@ npm run dev
 
 Open the local URL shown in the terminal
 
+Refresh the page to generate a new dungeon.
+
 ## Controls
 
 Left mouse click: Move the character towards the clicked location.
