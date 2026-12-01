@@ -17,13 +17,32 @@ export function manhattanDistance(n: Coordinates, goal: Coordinates): number {
  * @param p Coordinates of the current point.
  * @returns The coordinates of the neighboring points.
  */
-function findNeighbor(p: Coordinates): Coordinates[] {
-  return [
-    { x: p.x, y: p.y - 1 },
-    { x: p.x - 1, y: p.y },
-    { x: p.x + 1, y: p.y },
-    { x: p.x, y: p.y + 1 },
-  ];
+function findNeighbor(p: Coordinates, dungeonMap: Array<Array<0 | 1>> | undefined): Coordinates[] {
+  if (dungeonMap != undefined) {
+    const result: Coordinates[] = [];
+
+    if (dungeonMap[p.y - 1]![p.x] == 1) {
+      result.push({ x: p.x, y: p.y - 1 });
+    }
+    if (dungeonMap[p.y]![p.x - 1] == 1) {
+      result.push({ x: p.x - 1, y: p.y });
+    }
+    if (dungeonMap[p.y]![p.x + 1] == 1) {
+      result.push({ x: p.x + 1, y: p.y });
+    }
+    if (dungeonMap[p.y + 1]![p.x] == 1) {
+      result.push({ x: p.x, y: p.y + 1 });
+    }
+
+    return result;
+  } else {
+    return [
+      { x: p.x, y: p.y - 1 },
+      { x: p.x - 1, y: p.y },
+      { x: p.x + 1, y: p.y },
+      { x: p.x, y: p.y + 1 },
+    ];
+  }
 }
 
 /**
@@ -62,7 +81,11 @@ export function createPath(
  * @param goal Coordinates of the ending position of the path.
  * @returns The coordinates of each step of the path.
  */
-export function aStar(start: Coordinates, goal: Coordinates, dungeonMap: (0 | 1)[][]) {
+export function aStar(
+  start: Coordinates,
+  goal: Coordinates,
+  dungeonMap: Array<Array<0 | 1>> | undefined,
+): Coordinates[] | undefined {
   const openSet = new MinHeap();
 
   // Add the starting position to the open set with an initial weight of zero
@@ -88,16 +111,14 @@ export function aStar(start: Coordinates, goal: Coordinates, dungeonMap: (0 | 1)
     if (current?.points[0] === goal.x && current?.points[1] === goal.y) {
       const path = createPath(cameFrom, { x: current.points[0], y: current.points[1] }, start);
 
-      // Mark the coordinates of the final path on the dungeon map
-      for (const tile of path) {
-        dungeonMap![tile.y]![tile.x] = 1;
-      }
-
-      return dungeonMap;
+      return path;
     }
 
     // Find the neighboring points of the current position
-    const neighbors: Coordinates[] = findNeighbor({ x: current.points[0], y: current.points[1] });
+    const neighbors: Coordinates[] = findNeighbor(
+      { x: current.points[0], y: current.points[1] },
+      dungeonMap,
+    );
 
     // Evaluate each neighboring point
     for (const neighbor of neighbors) {

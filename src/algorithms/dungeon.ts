@@ -18,7 +18,7 @@ export const info: DungeonType = {
   numberOfRooms: 10,
 };
 
-export const dungeonMap: Array<Array<DungeonValue>> = [];
+const dungeonMap: Array<Array<DungeonValue>> = [];
 
 export const pointList = new Map<number, Coordinates>();
 
@@ -133,12 +133,19 @@ export function generateDungeonMap() {
         const start: Coordinates = pointList.get(path[0]!)!;
         const goal: Coordinates = pointList.get(path[1]!)!;
         if (!start || !goal) return;
-        aStar(start, goal, dungeonMap);
+        const finalPath: Coordinates[] | undefined = aStar(start, goal, undefined);
+        // Mark the coordinates of the final path on the dungeon map
+        if (!finalPath) {
+          throw new Error("Path could not be created");
+        }
+        for (const tile of finalPath) {
+          dungeonMap![tile.y]![tile.x] = 1;
+        }
       }
     }
   }
 
-  // console.log(dungeonMap);
+  console.log(dungeonMap);
 
   return dungeonMap;
 }

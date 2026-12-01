@@ -1,5 +1,7 @@
 import { Application, Container, Graphics } from "pixi.js";
-import { dungeonMap, generateDungeonMap, pointList } from "./algorithms/dungeon";
+import { generateDungeonMap, pointList } from "./algorithms/dungeon";
+import { aStar } from "./algorithms/aStar";
+import type { Coordinates } from "./types";
 
 (async () => {
   // Create a new application
@@ -14,11 +16,15 @@ import { dungeonMap, generateDungeonMap, pointList } from "./algorithms/dungeon"
   // Create the world container
   const world = new Container();
 
-  generateDungeonMap();
+  const dungeonMap = generateDungeonMap();
+
+  if (!dungeonMap) {
+    throw new Error("Error generating a dungeon map");
+  }
 
   function drawDungeon() {
     for (let i = 0; i < 20; ++i) {
-      const row = dungeonMap[i]!;
+      const row = dungeonMap![i]!;
       for (let j = 0; j < 20; j++) {
         if (row[j] == 0) {
           const dungeonWall = new Graphics().rect(j * 100, i * 100, 100, 100).fill("#374050");
@@ -43,16 +49,16 @@ import { dungeonMap, generateDungeonMap, pointList } from "./algorithms/dungeon"
     throw new Error("Could not get a spawn point.");
   }
 
-  let worldPosX = app.screen.width / 2 - spawnPoint.x * 100 - 50;
-  let worldPosY = app.screen.height / 2 - spawnPoint.y * 100 - 50;
+  const worldPosX = Math.floor(app.screen.width / 2 - spawnPoint.x * 100 - 50);
+  const worldPosY = Math.floor(app.screen.height / 2 - spawnPoint.y * 100 - 50);
 
   world.position.set(worldPosX, worldPosY);
 
   app.stage.addChild(world);
 
   // Create palyer
-  const playerPosX = app.screen.width / 2 - 25;
-  const playerPosY = app.screen.height / 2 - 25;
+  const playerPosX = Math.floor(app.screen.width / 2 - 25);
+  const playerPosY = Math.floor(app.screen.height / 2 - 25);
 
   const player = new Graphics().rect(playerPosX, playerPosY, 50, 50).fill("#f7d873");
 
@@ -61,71 +67,57 @@ import { dungeonMap, generateDungeonMap, pointList } from "./algorithms/dungeon"
   // Track mouse clicks and calculate the target world position
   app.stage.eventMode = "static";
 
-  let newPosX = worldPosX;
-  let newPosY = worldPosY;
+  let goalPosX = worldPosX;
+  let goalPosY = worldPosY;
+
+  let oldPosX = 0;
+  let oldPosY = 0;
+
+  let playerPath: Coordinates[] = [];
+
+  let pathIndex = 1;
 
   app.stage.onclick = (event) => {
-    newPosX = worldPosX - (event.global.x - playerPosX - 25);
-    newPosY = worldPosY - (event.global.y - playerPosY - 25);
+    oldPosX = Math.floor((playerPosX + 25 - world.position.x) / 100);
+    oldPosY = Math.floor((playerPosY + 25 - world.position.y) / 100);
+    goalPosX = Math.floor((event.global.x - world.position.x) / 100);
+    goalPosY = Math.floor((event.global.y - world.position.y) / 100);
+
+    const path = aStar({ x: oldPosX, y: oldPosY }, { x: goalPosX, y: goalPosY }, dungeonMap);
+    if (path) {
+      playerPath = path;
+      pathIndex = 1;
+    }
+    console.log("playerPath: ", playerPath);
   };
 
   // Move the world towards the target position
   app.ticker.add((time) => {
-    // Adjust movement speed based on frame time
-    const speed = 0.2 * time.deltaTime;
-    const playerSize = 50;
-    const tileSize = 100;
+    if (pathIndex >= playerPath.length) return;
 
-    // Calculate next X position
-    if (Math.abs(worldPosX - newPosX) > 1) {
-      const nextWorldX = worldPosX + (newPosX - worldPosX) * speed;
+    // Set how far the world can move during one frame
+    const speed = 10 * time.deltaTime;
+    // Get the coordinates of the next step in the path
+    const target = playerPath[pathIndex]!;
 
-      const left = Math.floor((playerPosX - nextWorldX) / tileSize);
-      const right = Math.floor((playerPosX + playerSize - nextWorldX - 1) / tileSize);
+    // Calculate the world position needed to center the target tile under the player
+    const targetWorldX = playerPosX + 25 - (target.x * 100 + 50);
+    const targetWorldY = playerPosY + 25 - (target.y * 100 + 50);
 
-      const top = Math.floor((playerPosY - worldPosY) / tileSize);
-      const bottom = Math.floor((playerPosY + playerSize - worldPosY - 1) / tileSize);
+    // Calculate the distance to the target using the Pythagorean theorem
+    const distance = Math.sqrt(
+      (targetWorldX - world.position.x) ** 2 + (targetWorldY - world.position.y) ** 2,
+    );
 
-      let canMove = true;
-
-      // Check whether the player can move horizontally without hitting a wall
-      for (let y = top; y <= bottom; y++) {
-        if (dungeonMap[y]?.[left] !== 1 || dungeonMap[y]?.[right] !== 1) {
-          canMove = false;
-          break;
-        }
-      }
-
-      if (canMove) {
-        worldPosX = nextWorldX;
-        world.x = worldPosX;
-      }
-    }
-
-    // Calculate next Y position
-    if (Math.abs(worldPosY - newPosY) > 1) {
-      const nextWorldY = worldPosY + (newPosY - worldPosY) * speed;
-
-      const left = Math.floor((playerPosX - worldPosX) / tileSize);
-      const right = Math.floor((playerPosX + playerSize - worldPosX - 1) / tileSize);
-
-      const top = Math.floor((playerPosY - nextWorldY) / tileSize);
-      const bottom = Math.floor((playerPosY + playerSize - nextWorldY - 1) / tileSize);
-
-      let canMove = true;
-
-      // Check whether the player can move vertically without hitting a wall
-      for (let x = left; x <= right; x++) {
-        if (dungeonMap[top]?.[x] !== 1 || dungeonMap[bottom]?.[x] !== 1) {
-          canMove = false;
-          break;
-        }
-      }
-
-      if (canMove) {
-        worldPosY = nextWorldY;
-        world.y = worldPosY;
-      }
+    if (distance <= speed) {
+      // Set the world to the target position if it is close enough
+      world.position.set(targetWorldX, targetWorldY);
+      pathIndex++;
+    } else {
+      const ratio = speed / distance;
+      // Move the world towards the target by the allowed distance for this frame
+      world.position.x += (targetWorldX - world.position.x) * ratio;
+      world.position.y += (targetWorldY - world.position.y) * ratio;
     }
   });
 })();
