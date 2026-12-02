@@ -8,7 +8,7 @@ import type { Coordinates } from "./types";
   const app = new Application();
 
   // Initialize the application
-  await app.init({ background: "#fdfdfd", resizeTo: window });
+  await app.init({ background: "#374050", resizeTo: window });
 
   // Append the application canvas to the document body
   document.body.appendChild(app.canvas);
@@ -26,7 +26,7 @@ import type { Coordinates } from "./types";
     for (let i = 0; i < 20; ++i) {
       const row = dungeonMap![i]!;
       for (let j = 0; j < 20; j++) {
-        if (row[j] == 0) {
+        if (row[j] === 0) {
           const dungeonWall = new Graphics().rect(j * 100, i * 100, 100, 100).fill("#374050");
           world.addChild(dungeonWall);
         } else {
@@ -56,7 +56,28 @@ import type { Coordinates } from "./types";
 
   app.stage.addChild(world);
 
-  // Create palyer
+  // Create hover effect for mouse
+  const hover = new Graphics().rect(0, 0, 100, 100).fill("#272e38");
+
+  hover.visible = false;
+  hover.eventMode = "none";
+
+  world.addChild(hover);
+
+  app.stage.on("globalpointermove", (event) => {
+    const hoverPosX = Math.floor((event.global.x - world.position.x) / 100);
+
+    const hoverPosY = Math.floor((event.global.y - world.position.y) / 100);
+
+    if (dungeonMap?.[hoverPosY]?.[hoverPosX] === 1) {
+      hover.position.set(hoverPosX * 100, hoverPosY * 100);
+      hover.visible = true;
+    } else {
+      hover.visible = false;
+    }
+  });
+
+  // Create the palyer
   const playerPosX = Math.floor(app.screen.width / 2 - 25);
   const playerPosY = Math.floor(app.screen.height / 2 - 25);
 
@@ -64,7 +85,7 @@ import type { Coordinates } from "./types";
 
   app.stage.addChild(player);
 
-  // Track mouse clicks and calculate the target world position
+  // Track mouse clicks and calculate the player path
   app.stage.eventMode = "static";
 
   let goalPosX = worldPosX;
@@ -77,25 +98,38 @@ import type { Coordinates } from "./types";
 
   let pathIndex = 1;
 
+  let goal: Graphics;
+
   app.stage.onclick = (event) => {
     oldPosX = Math.floor((playerPosX + 25 - world.position.x) / 100);
     oldPosY = Math.floor((playerPosY + 25 - world.position.y) / 100);
     goalPosX = Math.floor((event.global.x - world.position.x) / 100);
     goalPosY = Math.floor((event.global.y - world.position.y) / 100);
 
+    if (goal) {
+      world.removeChild(goal);
+    }
+
     const path = aStar({ x: oldPosX, y: oldPosY }, { x: goalPosX, y: goalPosY }, dungeonMap);
     if (path) {
       playerPath = path;
       pathIndex = 1;
+      goal = new Graphics().rect(goalPosX * 100, goalPosY * 100, 100, 100).fill("#60cf6f");
     }
     console.log("playerPath: ", playerPath);
   };
 
-  // Move the world towards the target position
+  // Move the world to make the player follow the calculated path
   app.ticker.add((time) => {
-    if (pathIndex >= playerPath.length) return;
+    if (goal) {
+      world.addChild(goal);
+    }
+    if (pathIndex >= playerPath.length) {
+      world.removeChild(goal);
+      return;
+    }
 
-    // Set how far the world can move during one frame
+    // Calculate the maximum movement distance for this frame
     const speed = 10 * time.deltaTime;
     // Get the coordinates of the next step in the path
     const target = playerPath[pathIndex]!;
@@ -115,7 +149,7 @@ import type { Coordinates } from "./types";
       pathIndex++;
     } else {
       const ratio = speed / distance;
-      // Move the world towards the target by the allowed distance for this frame
+      // Move the world towards the target position
       world.position.x += (targetWorldX - world.position.x) * ratio;
       world.position.y += (targetWorldY - world.position.y) * ratio;
     }
