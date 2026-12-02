@@ -48,11 +48,16 @@ describe("aStar", () => {
     const start = { x: 4, y: 4 };
     const goal = { x: 14, y: 4 };
 
-    const result = aStar(start, goal, map);
-    expect(result).toBe(map);
+    const result = aStar(start, goal, undefined);
+
+    if (!result) throw new Error("Path not created");
+
+    for (const tile of result) {
+      map![tile.y]![tile.x] = 1;
+    }
 
     for (let x = 6; x < 13; x++) {
-      expect(result![4]![x]).toBe(1);
+      expect(map![4]![x]).toBe(1);
       expect(originalMap[4]![x]).toBe(0);
     }
   });
@@ -64,11 +69,15 @@ describe("aStar", () => {
     const start = { x: 4, y: 4 };
     const goal = { x: 4, y: 14 };
 
-    const result = aStar(start, goal, map);
-    expect(result).toBe(map);
+    const result = aStar(start, goal, undefined);
+    if (!result) throw new Error("Path not created");
+
+    for (const tile of result) {
+      map![tile.y]![tile.x] = 1;
+    }
 
     for (let y = 6; y < 13; y++) {
-      expect(result![y]![4]).toBe(1);
+      expect(map![y]![4]).toBe(1);
       expect(originalMap[y]![4]).toBe(0);
     }
   });
@@ -80,17 +89,20 @@ describe("aStar", () => {
     const start = { x: 4, y: 4 };
     const goal = { x: 9, y: 9 };
 
-    const result = aStar(start, goal, map);
-    // console.log(result?.map((row) => row.join(" ")).join("\n"));
+    const result = aStar(start, goal, undefined);
 
-    expect(result).toBe(map);
+    if (!result) throw new Error("Path not created");
 
-    expect(result![5]![6]).toBe(1);
-    expect(result![6]![6]).toBe(1);
-    expect(result![6]![7]).toBe(1);
-    expect(result![8]![7]).toBe(1);
-    expect(result![9]![7]).toBe(1);
-    expect(result![9]![7]).toBe(1);
+    for (const tile of result) {
+      map![tile.y]![tile.x] = 1;
+    }
+
+    expect(map![5]![6]).toBe(1);
+    expect(map![6]![6]).toBe(1);
+    expect(map![6]![7]).toBe(1);
+    expect(map![8]![7]).toBe(1);
+    expect(map![9]![7]).toBe(1);
+    expect(map![9]![7]).toBe(1);
 
     expect(originalMap![5]![6]).toBe(0);
     expect(originalMap![6]![6]).toBe(0);
