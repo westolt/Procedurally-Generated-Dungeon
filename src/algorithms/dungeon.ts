@@ -75,77 +75,108 @@ function isAreaEmpty(i: number, j: number): boolean {
  * @returns A two-dimensional array representing the generated dungeon.
  *          0 represents an empty tile and 1 represents a room tile.
  */
-export function generateDungeonMap() {
-  pointList.clear();
-  dungeonMap.length = 0;
+export function generateDungeonMap(testRooms: Array<Coordinates> | undefined) {
+  const maxAttempts = 1000;
+  let roomsToTest = testRooms;
 
-  // Initialize map with zeros
-  for (let i = 0; i < info.size; i++) {
-    dungeonMap.push([]);
-    for (let j = 0; j < info.size; j++) {
-      dungeonMap[i]!.push(0);
+  while (true) {
+    pointList.clear();
+    dungeonMap.length = 0;
+
+    // Initialize map with zeros
+    for (let i = 0; i < info.size; i++) {
+      dungeonMap.push([]);
+      for (let j = 0; j < info.size; j++) {
+        dungeonMap[i]!.push(0);
+      }
     }
-  }
 
-  let roomsNeeded = info.numberOfRooms;
+    let roomsNeeded = info.numberOfRooms;
 
-  // Pick random positions for rooms
-  while (roomsNeeded > 0) {
+    if (roomsToTest) {
+      for (const room of roomsToTest) {
+        buildRoom(room.y, room.x, roomsNeeded);
+        roomsNeeded--;
+      }
+
+      roomsToTest = undefined;
+    }
+
+    let attemptsLeft = maxAttempts;
     let totalWeight = 200;
 
-    // Keep a one tile border and ensure rooms fit within the map.
-    for (let i = 1; i < info.size - 3; i++) {
-      for (let j = 1; j < info.size - 3; j++) {
-        if (dungeonMap[i]![j] !== 1) {
-          // The chance of building is (10 / totalWeight) each time
-          const buildingChance = 10;
-          const random = Math.floor(Math.random() * totalWeight);
-          if (buildingChance > random) {
-            const isEmpty = isAreaEmpty(i, j);
-            if (isEmpty) {
-              buildRoom(i, j, roomsNeeded);
-              roomsNeeded--;
+    // Pick random positions for rooms
+    while (roomsNeeded > 0 && attemptsLeft > 0) {
+      // Keep a one tile border and ensure rooms fit within the map.
+      for (let i = 1; i < info.size - 3; i++) {
+        for (let j = 1; j < info.size - 3; j++) {
+          if (dungeonMap[i]![j] !== 1) {
+            // The chance of building is (10 / totalWeight) each time
+            const buildingChance = 10;
+            const random = Math.floor(Math.random() * totalWeight);
+            if (buildingChance > random) {
+              const isEmpty = isAreaEmpty(i, j);
+              if (isEmpty) {
+                buildRoom(i, j, roomsNeeded);
+                roomsNeeded--;
+
+                // Reset attempts after adding a room
+                attemptsLeft = maxAttempts;
+              } else {
+                attemptsLeft--;
+              }
+            } else {
+              attemptsLeft--;
             }
           }
-        }
 
-        if (roomsNeeded == 0) break;
+          if (roomsNeeded == 0 || attemptsLeft === 0) break;
+        }
+        if (roomsNeeded == 0 || attemptsLeft === 0) break;
+
+        // Make the odds of building slightly better before moving to the next row
+        totalWeight = Math.max(1, totalWeight - 5);
       }
-      if (roomsNeeded == 0) break;
-
-      // Make the odds of building slightly better before moving to the next row
-      totalWeight -= 5;
-    }
-  }
-
-  // console.log("pointList: ", pointList);
-
-  const triangulation = doBowyerWatson(info.size, pointList);
-  // console.log("triangulation: ", triangulation);
-
-  if (triangulation) {
-    const paths = prim(triangulation, pointList);
-    // console.log("paths: ", paths);
-
-    if (paths) {
-      for (const path of paths.values()) {
-        if (!path) return;
-        const start: Coordinates = pointList.get(path[0]!)!;
-        const goal: Coordinates = pointList.get(path[1]!)!;
-        if (!start || !goal) return;
-        const finalPath: Coordinates[] | undefined = aStar(start, goal, undefined);
-        // Mark the coordinates of the final path on the dungeon map
-        if (!finalPath) {
-          throw new Error("Path could not be created");
-        }
-        for (const tile of finalPath) {
-          dungeonMap![tile.y]![tile.x] = 1;
-        }
+      // No valid room position was found
+      if (attemptsLeft === 0 && roomsNeeded > 0) {
+        console.log("failed dungeonMap: ", structuredClone(dungeonMap));
+        console.log("Could not fit all rooms. Generating a new map...");
+        break;
       }
     }
+
+    // If not all rooms were built, restart the entire map
+    if (roomsNeeded > 0) {
+      continue;
+    }
+
+    const triangulation = doBowyerWatson(info.size, pointList);
+    // console.log("triangulation: ", triangulation);
+
+    if (triangulation) {
+      const paths = prim(triangulation, pointList);
+      // console.log("paths: ", paths);
+
+      if (paths) {
+        for (const path of paths.values()) {
+          if (!path) return;
+          const start: Coordinates = pointList.get(path[0]!)!;
+          const goal: Coordinates = pointList.get(path[1]!)!;
+          if (!start || !goal) return;
+          const finalPath: Coordinates[] | undefined = aStar(start, goal, undefined);
+          // Mark the coordinates of the final path on the dungeon map
+          if (!finalPath) {
+            throw new Error("Path could not be created");
+          }
+          for (const tile of finalPath) {
+            dungeonMap![tile.y]![tile.x] = 1;
+          }
+        }
+      }
+    }
+
+    console.log("final dungeonMap: ", dungeonMap);
+
+    return dungeonMap;
   }
-
-  console.log(dungeonMap);
-
-  return dungeonMap;
 }
