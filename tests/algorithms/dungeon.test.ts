@@ -49,6 +49,7 @@ describe("generateDungeonMap", () => {
     }
   });
 
+  // info.numberOfRooms must be set to 10 for this test to work correctly.
   it("should generate a new map if all rooms cannot be placed", () => {
     const roomPositions: Coordinates[] = [
       { x: 3, y: 3 },
