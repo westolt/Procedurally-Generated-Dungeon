@@ -16,23 +16,6 @@ import type { Coordinates } from "./types";
   // Create the world container
   const world = new Container();
 
-  /**
-   * Manual test for map regeneration:
-   * Uncomment the roomPositions array and pass it to generateDungeonMap()
-   * to simulate a map where no space is left for the remaining rooms.
-   */
-  // const roomPositions: Coordinates[] = [
-  //   { x: 3, y: 3 },
-  //   { x: 8, y: 3 },
-  //   { x: 13, y: 3 },
-  //   { x: 3, y: 8 },
-  //   { x: 8, y: 8 },
-  //   { x: 13, y: 8 },
-  //   { x: 3, y: 13 },
-  //   { x: 8, y: 13 },
-  //   { x: 13, y: 13 },
-  // ];
-
   const dungeonMap = generateDungeonMap(undefined);
 
   if (!dungeonMap) {
