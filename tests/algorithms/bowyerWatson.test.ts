@@ -304,4 +304,32 @@ describe("doBowyerWatson with 8 points whose y-coordinates are not ordered by po
       ]),
     );
   });
+
+  it("should satisfy the Delaunay condition for all triangles", () => {
+    const result = doBowyerWatson(20, pointList6);
+
+    expect(result).toBeDefined();
+    if (!result) throw new Error("Triangulation was not created");
+
+    for (const triangle of result.values()) {
+      const p1 = pointList6.get(triangle[0])!;
+      const p2 = pointList6.get(triangle[1])!;
+      const p3 = pointList6.get(triangle[2])!;
+
+      expect(p1).toBeDefined();
+      expect(p2).toBeDefined();
+      expect(p3).toBeDefined();
+
+      if (!p1 || !p2 || !p3) throw new Error("Triangle points were not found");
+
+      const circumcenter = getCircumcenter(p1, p2, p3);
+      const circumradius = getCircumradius(circumcenter, p1);
+
+      for (const [id, point] of pointList6) {
+        if (triangle.includes(id)) continue;
+
+        expect(isInsideCircumcircle(circumcenter, circumradius, point)).toBe(false);
+      }
+    }
+  });
 });
