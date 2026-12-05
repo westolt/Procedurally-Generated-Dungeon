@@ -40,7 +40,7 @@ describe("manhattanDistance", () => {
   });
 });
 
-describe("aStar", () => {
+describe("aStar for creating a path", () => {
   it("creates a path between two horizontally aligned rooms", () => {
     const map = createTestMap();
     const originalMap = createTestMap();
@@ -110,5 +110,56 @@ describe("aStar", () => {
     expect(originalMap![8]![7]).toBe(0);
     expect(originalMap![9]![7]).toBe(0);
     expect(originalMap![9]![7]).toBe(0);
+  });
+});
+
+const testMapWithPaths: (0 | 1)[][] = [
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],
+  [0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+  [0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0],
+  [0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+  [0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0],
+  [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0],
+  [0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0],
+  [0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+];
+
+describe("aStar for finding a path", () => {
+  it("does not move through walls", () => {
+    const start = { x: 2, y: 5 };
+    const goal = { x: 4, y: 12 };
+
+    const result = aStar(start, goal, testMapWithPaths);
+
+    expect(result).toBeDefined();
+    if (!result) throw new Error("Path not found");
+
+    expect(result[0]).toEqual(start);
+    expect(result[result.length - 1]).toEqual(goal);
+
+    for (const tile of result) {
+      expect(testMapWithPaths[tile.y]![tile.x]).toBe(1);
+    }
+  });
+
+  it("returns undefined when no path exists", () => {
+    const start = { x: 2, y: 5 };
+    const goal = { x: 10, y: 10 };
+
+    const result = aStar(start, goal, testMap);
+
+    expect(result).toBeUndefined();
   });
 });
