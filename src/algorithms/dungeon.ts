@@ -71,7 +71,8 @@ function isAreaEmpty(i: number, j: number): boolean {
 
 /**
  * Generates a dungeon map containing the configured number of rooms.
- *
+ * @param testRooms Used for testing a map with manually set points.
+ *                  If undefined, room positions are generated randomly.
  * @returns A two-dimensional array representing the generated dungeon.
  *          0 represents an empty tile and 1 represents a room tile.
  */
@@ -153,29 +154,33 @@ export function generateDungeonMap(testRooms: Array<Coordinates> | undefined) {
     const triangulation = doBowyerWatson(info.size, pointList);
     // console.log("triangulation: ", triangulation);
 
-    if (triangulation) {
-      const paths = prim(triangulation, pointList);
-      // console.log("paths: ", paths);
+    if (!triangulation || triangulation.size === 0) {
+      continue;
+    }
 
-      if (paths) {
-        for (const path of paths.values()) {
-          if (!path) return;
-          const start: Coordinates = pointList.get(path[0]!)!;
-          const goal: Coordinates = pointList.get(path[1]!)!;
-          if (!start || !goal) return;
-          const finalPath: Coordinates[] | undefined = aStar(start, goal, undefined);
-          // Mark the coordinates of the final path on the dungeon map
-          if (!finalPath) {
-            throw new Error("Path could not be created");
-          }
-          for (const tile of finalPath) {
-            dungeonMap![tile.y]![tile.x] = 1;
-          }
-        }
+    const paths = prim(triangulation, pointList);
+    // console.log("paths: ", paths);
+
+    if (!paths) {
+      continue;
+    }
+
+    for (const path of paths.values()) {
+      if (!path) return;
+      const start: Coordinates = pointList.get(path[0]!)!;
+      const goal: Coordinates = pointList.get(path[1]!)!;
+      if (!start || !goal) return;
+      const finalPath: Coordinates[] | undefined = aStar(start, goal, undefined);
+      // Mark the coordinates of the final path on the dungeon map
+      if (!finalPath) {
+        throw new Error("Path could not be created");
+      }
+      for (const tile of finalPath) {
+        dungeonMap![tile.y]![tile.x] = 1;
       }
     }
 
-    console.log("final dungeonMap: ", dungeonMap);
+    // console.log("final dungeonMap: ", dungeonMap);
 
     return dungeonMap;
   }
