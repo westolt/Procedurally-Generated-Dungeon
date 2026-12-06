@@ -12,6 +12,18 @@ export function manhattanDistance(n: Coordinates, goal: Coordinates): number {
 }
 
 /**
+ * Calculates the Octile distance between two points.
+ * @param n The starting point.
+ * @param goal The goal point.
+ * @returns The Octile distance between the two points.
+ */
+export function octileDistance(n: Coordinates, goal: Coordinates): number {
+  const dx = Math.abs(goal.x - n.x);
+  const dy = Math.abs(goal.y - n.y);
+  return Math.SQRT2 * Math.min(dx, dy) + Math.abs(dx - dy);
+}
+
+/**
  * Inspects the neighbors of the current position from up, right, down and left.
  *
  * @param p Coordinates of the current point.
@@ -20,18 +32,40 @@ export function manhattanDistance(n: Coordinates, goal: Coordinates): number {
 function findNeighbor(p: Coordinates, dungeonMap: Array<Array<0 | 1>> | undefined): Coordinates[] {
   if (dungeonMap != undefined) {
     const result: Coordinates[] = [];
+    let up = false;
+    let down = false;
+    let left = false;
+    let right = false;
 
     if (dungeonMap[p.y - 1]![p.x] == 1) {
       result.push({ x: p.x, y: p.y - 1 });
-    }
-    if (dungeonMap[p.y]![p.x - 1] == 1) {
-      result.push({ x: p.x - 1, y: p.y });
-    }
-    if (dungeonMap[p.y]![p.x + 1] == 1) {
-      result.push({ x: p.x + 1, y: p.y });
+      up = true;
     }
     if (dungeonMap[p.y + 1]![p.x] == 1) {
       result.push({ x: p.x, y: p.y + 1 });
+      down = true;
+    }
+    if (dungeonMap[p.y]![p.x - 1] == 1) {
+      result.push({ x: p.x - 1, y: p.y });
+      left = true;
+    }
+    if (dungeonMap[p.y]![p.x + 1] == 1) {
+      result.push({ x: p.x + 1, y: p.y });
+      right = true;
+    }
+
+    // Check diagonal tiles only if their neighbor tiles are 1
+    if (up && left && dungeonMap[p.y - 1]![p.x - 1] == 1) {
+      result.push({ x: p.x - 1, y: p.y - 1 });
+    }
+    if (up && right && dungeonMap[p.y - 1]![p.x + 1] == 1) {
+      result.push({ x: p.x + 1, y: p.y - 1 });
+    }
+    if (down && left && dungeonMap[p.y + 1]![p.x - 1] == 1) {
+      result.push({ x: p.x - 1, y: p.y + 1 });
+    }
+    if (down && right && dungeonMap[p.y + 1]![p.x + 1] == 1) {
+      result.push({ x: p.x + 1, y: p.y + 1 });
     }
 
     return result;
@@ -98,6 +132,8 @@ export function aStar(
   // Set the initial cost of reaching the starting position to zero
   const gCost = new Map<string, number>([[`${start.x},${start.y}`, 0]]);
 
+  const heuristic = dungeonMap ? octileDistance : manhattanDistance;
+
   // Search for the path until the open set is empty
   while (openSet.size() !== 0) {
     // Extract the point with the lowest fCost from the open set
@@ -105,6 +141,16 @@ export function aStar(
 
     if (!current) {
       throw new Error("Something went wrong");
+    }
+
+    const currentGCost = gCost.get(`${current.points[0]},${current.points[1]}`)!;
+
+    const currentFScore =
+      currentGCost + heuristic({ x: current.points[0], y: current.points[1] }, goal);
+
+    // Skip outdated entries
+    if (current.weight > currentFScore) {
+      continue;
     }
 
     // Check if the goal has been reached
@@ -123,7 +169,13 @@ export function aStar(
     // Evaluate each neighboring point
     for (const neighbor of neighbors) {
       // Calculate the cost of reaching the neighbor from the current position
-      const tentativeGCost = gCost.get(`${current.points[0]},${current.points[1]}`)! + 1;
+      const dx = Math.abs(neighbor.x - current.points[0]);
+      const dy = Math.abs(neighbor.y - current.points[1]);
+
+      // Diagonal movement costs sqrt(2), while horizontal and vertical movement costs 1
+      const movementCost = dx == 1 && dy == 1 ? Math.SQRT2 : 1;
+
+      const tentativeGCost = gCost.get(`${current.points[0]},${current.points[1]}`)! + movementCost;
 
       // Get the previously recorded cost of reaching the neighbor
       let neighborCost = gCost.get(`${neighbor.x},${neighbor.y}`);
@@ -141,18 +193,11 @@ export function aStar(
         // Update the cost of reaching the neighbor
         gCost.set(`${neighbor.x},${neighbor.y}`, tentativeGCost);
 
-        // Add the neighbor to the open set if it is not already included
-        if (
-          !openSet.includes({
-            points: [neighbor.x, neighbor.y],
-            weight: tentativeGCost + manhattanDistance(neighbor, goal),
-          })
-        ) {
-          openSet.add({
-            points: [neighbor.x, neighbor.y],
-            weight: tentativeGCost + manhattanDistance(neighbor, goal),
-          });
-        }
+        // Add the neighbor to the open set
+        openSet.add({
+          points: [neighbor.x, neighbor.y],
+          weight: tentativeGCost + heuristic(neighbor, goal),
+        });
       }
     }
   }
