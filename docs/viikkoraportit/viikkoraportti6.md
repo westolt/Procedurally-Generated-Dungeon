@@ -31,7 +31,7 @@ Lisäsin myös generateDungeonMap funktiolle parametrin testRooms, jonka avulla 
 
 ## Mitä opin tällä viikolla?
 
-Eniten opin tällä viikolla testaamisesta. Mielestäni mahdollisuus käyttää manuaalisia koordinaatteja oli tarpeellinen lisäys testaamisen kannalta, varsinkin kun päätin, etten ota projektiin mukaan siemenlukua.
+Eniten opin tällä viikolla testaamisesta. Mielestäni mahdollisuus käyttää manuaalisia koordinaatteja oli tarpeellinen lisäys testaamisen kannalta, varsinkin kun päätin, etten ota kurssin aikana projektiin mukaan siemenlukua.
 
 Opin myös, miten konsolin lokituksia voi hyödyntää testeissä esimerkiksi näin:
 
