@@ -1,10 +1,12 @@
 ## Viikkoraportti 6
 
-Käytetty tuntimäärä: 15h
+Käytetty tuntimäärä: 18h
 
 ## Mitä olen tehnyt tällä viikolla?
 
 Korjasin koodia vertaisarvioinnista saamani palautteen perusteella. Muutin hieman A*-algoritmia, jotta sitä voidaan käyttää myös pelaajan liikkumiseen. Tein lisäksi visuaalisia parannuksia, joiden avulla A* -algoritmin toimintaa on helpompi havainnoida. Lisäsin myös testejä.
+
+Tehty sunnuntaina (6.12): Lisäsin oktiilietäisyyden heuristiikaksi pelaajan kulkemiseen.
 
 ## Miten ohjelma on edistynyt?
 
@@ -13,6 +15,10 @@ Sain vertaisarvioinnissani palautetta, että huoneiden sijoittelu voi jäädä i
 Palautteessa huomattiin myös, että Bowyer-Watson algoritmi voi palauttaa tyhjän triangulaation, mutta ohjelma jatkaa silti toimintaansa. Tällöin kartalle muodostuu huoneita ilman niitä yhdistäviä polkuja. Korjasin ehtolauseita niin, että kartan generointi aloitetaan alusta, jos Bowyer-Watson- tai Primin algoritmi epäonnistuu.
 
 Muutin myös pelaajan liikkumista niin, että se käyttää nyt A*-algoritmia. Kun kartasta klikataan jotakin kohtaa, pelaaja liikkuu automaattisesti kohti klikattua sijaintia. Mielestäni tämä on hyvä lisäys, sillä nyt A*-algoritmin toimivuutta voi tarkastella käytännössä myös silloin, kun kartalla on esteitä, joiden läpi ei voi kulkea.
+
+Viikolla kolme kerroit, että jos ruudukkokartalla voidaan liikkua kahdeksaan suuntaan, sopiva heuristiikka A*-algoritmille olisi oktaalietäisyys. Yritin ottaa tämän käyttöön heti, kun sain pelaajan liikkumisen toteutettua A*-algoritmilla, mutta en saanut sitä toimimaan, koska pelihahmo alkoi oikaista reittejä kulmien läpi. Ajattelin silloin, ettei muutos ole kovin suuri, varsinkaan kun huoneet ovat melko pieniä, joten pidin pelaajan liikkumisen vain vaaka- ja pystysuuntaisena.
+
+Sunnuntaiaamuna peliä testaillessani tajusin, että kulmien läpi oikaisun voi estää tarkistamalla diagonaalisen naapuriruudun vain silloin, kun myös molemmat sen viereiset vaaka- ja pystysuuntaiset ruudut ovat kuljettavissa. Tämä ratkaisu toimi hyvin, mutta se ei vielä ratkaissut kaikkea. Huomasin, että pelihahmo saattoi joskus ottaa huoneessa ylimääräisen sivuaskeleen, vaikka suora diagonaalinen reitti olisi ollut loogisempi. Tajusin, että käytin diagonaaliselle liikkumiselle samaa kustannusta kuin vaaka- ja pystysuuntaiselle liikkumiselle. Korjasin tämän antamalla diagonaaliselle askeleelle kustannukseksi √2 ja muille askeleille kustannukseksi 1. Tämän jälkeen pelaajan liikkuminen toteutui haluamallani tavalla, ja otin samalla käyttöön oktaalietäisyyden heuristiikkana.
 
 Lisäsin myös pari visuaalista ominaisuutta:
 
@@ -38,6 +44,10 @@ Opin myös, miten konsolin lokituksia voi hyödyntää testeissä esimerkiksi n�
 ```
 vi.spyOn(console, "log")
 ```
+
+Käyn tässä samalla Johdatus tekoälyyn kurssia ja olen tenttiä varten kertaillut A*-algoritmia enemmän. Tämän projektin kautta olen saanut havainnollistettua algoritmin toimintaa itselleni entistä paremmin. Kun kävin nyt samalla myös omaa algoritmitoteutustani tarkemmin läpi, sain mielestäni paranneltua sen toimintaa jonkin verran.
+
+Tein manuaalisesti erilaisia luolastoja ja kokeilin huvikseni, miten liikkuminen toteutuu eri heuristiikoilla. Rehellisesti sanottuna en kuitenkaan huomannut omissa kokeiluissani Manhattan- ja oktaalietäisyyden välillä eroa lopullisissa reiteissä. Ymmärrän kuitenkin, että A*-algoritmin optimaalisen toiminnan kannalta heuristiikka ei saa yliarvioida jäljellä olevan reitin kustannusta. Tiedostan siis, ettei Manhattan-etäisyys ole pelaajan liikkumiseen sopiva heuristiikka.
 
 ## Mikä jäi epäselväksi tai tuottanut vaikeuksia?
 
