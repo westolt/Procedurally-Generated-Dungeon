@@ -4,7 +4,9 @@
 
 # Procedurally-Generated-Dungeon
 
-## How to run the game
+A procedurally generated dungeon in a 2D environment.
+
+## How to run
 
 Install [Node.js](https://nodejs.org/) (includes npm).
 
@@ -14,7 +16,7 @@ Install dependencies:
 npm install
 ```
 
-Start the game
+Start
 
 ```bash
 npm run dev
@@ -26,7 +28,7 @@ Refresh the page to generate a new dungeon.
 
 ## Controls
 
-Left mouse click: Move the character towards the clicked location.
+Left mouse button: Move towards the clicked location.
 
 ## Changing the number of rooms
 
