@@ -3,7 +3,7 @@ import { generateDungeonMap, pointList } from "./algorithms/dungeon";
 import { aStar } from "./algorithms/aStar";
 import type { Coordinates } from "./types";
 
-(async () => {
+async function startGame() {
   // Create a new application
   const app = new Application();
 
@@ -22,11 +22,33 @@ import type { Coordinates } from "./types";
     throw new Error("Error generating a dungeon map");
   }
 
+  // Get a random spawn point for the player
+  const randomPoint = Math.floor(Math.random() * pointList.size);
+  let rP2 = randomPoint;
+  while (rP2 === randomPoint) {
+    rP2 = Math.floor(Math.random() * pointList.size);
+  }
+  const spawnPoint = pointList.get(randomPoint);
+  const doorPoint = rP2 != randomPoint && pointList.get(rP2);
+
+  if (!spawnPoint) {
+    throw new Error("Could not get a spawn point.");
+  }
+
+  if (!doorPoint) {
+    throw new Error("Could not get a door point.");
+  }
+
   function drawDungeon() {
     for (let i = 0; i < 20; ++i) {
       const row = dungeonMap![i]!;
       for (let j = 0; j < 20; j++) {
-        if (row[j] === 0) {
+        if (doorPoint && i === doorPoint.y && j === doorPoint.x) {
+          const door = new Graphics()
+            .rect(doorPoint.x * 100, doorPoint.y * 100, 100, 100)
+            .fill("#d0d0d0");
+          world.addChild(door);
+        } else if (row[j] === 0) {
           const dungeonWall = new Graphics().rect(j * 100, i * 100, 100, 100).fill("#374050");
           world.addChild(dungeonWall);
         } else {
@@ -39,14 +61,6 @@ import type { Coordinates } from "./types";
 
   // Draw the dungeon map
   drawDungeon();
-
-  // Get a random spawn point for the player
-  const randomPoint = Math.floor(Math.random() * pointList.size);
-  const spawnPoint = pointList.get(randomPoint);
-
-  if (!spawnPoint) {
-    throw new Error("Could not get a spawn point.");
-  }
 
   const worldPosX = Math.floor(app.screen.width / 2 - spawnPoint.x * 100 - 50);
   const worldPosY = Math.floor(app.screen.height / 2 - spawnPoint.y * 100 - 50);
@@ -118,7 +132,17 @@ import type { Coordinates } from "./types";
   };
 
   // Move the world to make the player follow the calculated path
-  app.ticker.add((time) => {
+  app.ticker.add(async (time) => {
+    const currentX = Math.round((playerPosX + 25 - world.position.x - 50) / 100);
+
+    const currentY = Math.round((playerPosY + 25 - world.position.y - 50) / 100);
+
+    if (currentX === doorPoint.x && currentY === doorPoint.y) {
+      app.destroy(true);
+      await startGame();
+      return;
+    }
+
     if (goal) {
       world.addChild(goal);
     }
@@ -152,4 +176,6 @@ import type { Coordinates } from "./types";
       world.position.y += (targetWorldY - world.position.y) * ratio;
     }
   });
-})();
+}
+
+startGame();
