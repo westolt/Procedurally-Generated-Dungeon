@@ -43,7 +43,6 @@ import type { Coordinates } from "./types";
   // Get a random spawn point for the player
   const randomPoint = Math.floor(Math.random() * pointList.size);
   const spawnPoint = pointList.get(randomPoint);
-  console.log("spawnPoint: ", spawnPoint);
 
   if (!spawnPoint) {
     throw new Error("Could not get a spawn point.");
@@ -116,7 +115,6 @@ import type { Coordinates } from "./types";
       pathIndex = 1;
       goal = new Graphics().rect(goalPosX * 100, goalPosY * 100, 100, 100).fill("#60cf6f");
     }
-    console.log("playerPath: ", playerPath);
   };
 
   // Move the world to make the player follow the calculated path

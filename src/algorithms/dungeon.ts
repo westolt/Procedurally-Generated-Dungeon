@@ -152,14 +152,12 @@ export function generateDungeonMap(testRooms: Array<Coordinates> | undefined) {
     }
 
     const triangulation = doBowyerWatson(info.size, pointList);
-    // console.log("triangulation: ", triangulation);
 
     if (!triangulation || triangulation.size === 0) {
       continue;
     }
 
     const paths = prim(triangulation, pointList);
-    // console.log("paths: ", paths);
 
     if (!paths) {
       continue;
@@ -179,8 +177,6 @@ export function generateDungeonMap(testRooms: Array<Coordinates> | undefined) {
         dungeonMap![tile.y]![tile.x] = 1;
       }
     }
-
-    // console.log("final dungeonMap: ", dungeonMap);
 
     return dungeonMap;
   }
