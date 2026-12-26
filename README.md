@@ -1,6 +1,8 @@
 [![CI Tests](https://github.com/westolt/Procedurally-Generated-Dungeon/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/westolt/Procedurally-Generated-Dungeon/actions/workflows/main.yml)
 
-[![codecov](https://codecov.io/gh/westolt/Procedurally-Generated-Dungeon/branch/main/graph/badge.svg)](https://codecov.io/gh/westolt/Procedurally-Generated-Dungeon)   
+[![codecov](https://codecov.io/gh/westolt/Procedurally-Generated-Dungeon/branch/main/graph/badge.svg)](https://codecov.io/gh/westolt/Procedurally-Generated-Dungeon)
+
+[Live Demo](https://backend-white-bush-6765.fly.dev/games/3)
 
 # Procedurally-Generated-Dungeon
 
